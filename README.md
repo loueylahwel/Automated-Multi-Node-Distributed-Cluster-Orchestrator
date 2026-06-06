@@ -348,9 +348,15 @@ docker-compose down -v
 
 ## Screenshots
 
-- `docs/screenshots/dashboard.png` — Cluster list with status indicators
-- `docs/screenshots/create.png` — Cluster creation form with live summary
-- `docs/screenshots/detail.png` — Cluster detail with terminal log viewer
+
+
+
+- <img width="1920" height="922" alt="dashboard" src="https://github.com/user-attachments/assets/4542544f-aede-4f07-b6bf-e3a7d4ccb76d" />![Uploading create.png…]()
+ — Cluster list with status indicators
+- <img width="1920" height="914" alt="create" src="https://github.com/user-attachments/assets/95af2b9c-6d36-4994-93bd-a8c55f1974a0" />
+ — Cluster creation form with live summary
+- <img width="1903" height="910" alt="detail" src="https://github.com/user-attachments/assets/f6b992b4-5a5b-48de-8fd2-6177c44f04ba" />
+ — Cluster detail with terminal log viewer
 ---
 
 ## License
