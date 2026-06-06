@@ -1,0 +1,58 @@
+---
+- name: Install Apache Hadoop
+  hosts: all
+  become: yes
+  vars:
+    hadoop_version: "{{ hadoop_version | default('3.3.6') }}"
+    hadoop_home: "/opt/hadoop"
+    hadoop_url: "https://downloads.apache.org/hadoop/common/hadoop-{{ hadoop_version }}/hadoop-{{ hadoop_version }}.tar.gz"
+
+  tasks:
+    - name: Create hadoop group
+      group:
+        name: hadoop
+        state: present
+
+    - name: Create hadoop user
+      user:
+        name: hadoop
+        group: hadoop
+        shell: /bin/bash
+        home: /home/hadoop
+        create_home: yes
+
+    - name: Download Hadoop
+      get_url:
+        url: "{{ hadoop_url }}"
+        dest: "/tmp/hadoop-{{ hadoop_version }}.tar.gz"
+        timeout: 300
+
+    - name: Extract Hadoop
+      unarchive:
+        src: "/tmp/hadoop-{{ hadoop_version }}.tar.gz"
+        dest: /opt/
+        remote_src: yes
+
+    - name: Create symlink
+      file:
+        src: "/opt/hadoop-{{ hadoop_version }}"
+        dest: "{{ hadoop_home }}"
+        state: link
+
+    - name: Set Hadoop environment variables
+      blockinfile:
+        path: /etc/environment
+        block: |
+          HADOOP_HOME={{ hadoop_home }}
+          HADOOP_CONF_DIR={{ hadoop_home }}/etc/hadoop
+          PATH=$PATH:{{ hadoop_home }}/bin:{{ hadoop_home }}/sbin
+
+    - name: Configure core-site.xml
+      template:
+        src: core-site.xml.j2
+        dest: "{{ hadoop_home }}/etc/hadoop/core-site.xml"
+
+    - name: Configure hdfs-site.xml
+      template:
+        src: hdfs-site.xml.j2
+        dest: "{{ hadoop_home }}/etc/hadoop/hdfs-site.xml"

@@ -1,0 +1,39 @@
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
+ENV HADOOP_VERSION=3.3.6
+ENV HADOOP_HOME=/opt/hadoop
+ENV HADOOP_CONF_DIR=$HADOOP_HOME/etc/hadoop
+ENV PATH=$PATH:$HADOOP_HOME/bin:$HADOOP_HOME/sbin
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    openjdk-11-jdk \
+    wget curl ssh openssh-server \
+    python3 python3-pip \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN wget -q "https://downloads.apache.org/hadoop/common/hadoop-${HADOOP_VERSION}/hadoop-${HADOOP_VERSION}.tar.gz" -O /tmp/hadoop.tar.gz \
+    && tar -xzf /tmp/hadoop.tar.gz -C /opt/ \
+    && mv /opt/hadoop-${HADOOP_VERSION} ${HADOOP_HOME} \
+    && rm /tmp/hadoop.tar.gz
+
+RUN useradd -m -s /bin/bash hadoop && \
+    ssh-keygen -t rsa -N '' -f /home/hadoop/.ssh/id_rsa && \
+    cat /home/hadoop/.ssh/id_rsa.pub >> /home/hadoop/.ssh/authorized_keys && \
+    chown -R hadoop:hadoop /home/hadoop/.ssh && \
+    chmod 600 /home/hadoop/.ssh/authorized_keys
+
+COPY conf/core-site.xml $HADOOP_CONF_DIR/core-site.xml
+COPY conf/hdfs-site.xml $HADOOP_CONF_DIR/hdfs-site.xml
+COPY conf/yarn-site.xml $HADOOP_CONF_DIR/yarn-site.xml
+COPY conf/mapred-site.xml $HADOOP_CONF_DIR/mapred-site.xml
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+RUN chown -R hadoop:hadoop $HADOOP_HOME
+
+EXPOSE 9870 9000 8088 19888
+
+USER hadoop
+ENTRYPOINT ["/entrypoint.sh"]

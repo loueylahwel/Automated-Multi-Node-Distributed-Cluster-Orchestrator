@@ -1,0 +1,45 @@
+---
+- name: Install Apache Spark
+  hosts: all
+  become: yes
+  vars:
+    spark_version: "{{ spark_version | default('3.5.0') }}"
+    spark_home: "/opt/spark"
+    spark_url: "https://downloads.apache.org/spark/spark-{{ spark_version }}/spark-{{ spark_version }}-bin-hadoop3.tgz"
+
+  tasks:
+    - name: Download Spark
+      get_url:
+        url: "{{ spark_url }}"
+        dest: "/tmp/spark-{{ spark_version }}.tgz"
+        timeout: 300
+
+    - name: Extract Spark
+      unarchive:
+        src: "/tmp/spark-{{ spark_version }}.tgz"
+        dest: /opt/
+        remote_src: yes
+
+    - name: Create symlink
+      file:
+        src: "/opt/spark-{{ spark_version }}-bin-hadoop3"
+        dest: "{{ spark_home }}"
+        state: link
+
+    - name: Set Spark environment variables
+      blockinfile:
+        path: /etc/environment
+        block: |
+          SPARK_HOME={{ spark_home }}
+          PATH=$PATH:{{ spark_home }}/bin:{{ spark_home }}/sbin
+
+    - name: Configure spark-defaults.conf
+      copy:
+        dest: "{{ spark_home }}/conf/spark-defaults.conf"
+        content: |
+          spark.master              yarn
+          spark.eventLog.enabled    true
+          spark.eventLog.dir        hdfs:///spark-logs
+          spark.history.fs.logDirectory hdfs:///spark-logs
+          spark.executor.memory     2g
+          spark.driver.memory       1g

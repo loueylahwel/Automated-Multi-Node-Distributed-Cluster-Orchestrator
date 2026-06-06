@@ -1,0 +1,44 @@
+---
+- name: Configure Cluster
+  hosts: all
+  become: yes
+  tasks:
+    - name: Format HDFS NameNode (master only)
+      command: /opt/hadoop/bin/hdfs namenode -format -nonInteractive
+      when: inventory_hostname in groups['master']
+      ignore_errors: yes
+
+    - name: Configure yarn-site.xml
+      copy:
+        dest: /opt/hadoop/etc/hadoop/yarn-site.xml
+        content: |
+          <?xml version="1.0"?>
+          <configuration>
+            <property>
+              <name>yarn.nodemanager.aux-services</name>
+              <value>mapreduce_shuffle</value>
+            </property>
+            <property>
+              <name>yarn.resourcemanager.hostname</name>
+              <value>master-0</value>
+            </property>
+          </configuration>
+
+    - name: Configure mapred-site.xml
+      copy:
+        dest: /opt/hadoop/etc/hadoop/mapred-site.xml
+        content: |
+          <?xml version="1.0"?>
+          <configuration>
+            <property>
+              <name>mapreduce.framework.name</name>
+              <value>yarn</value>
+            </property>
+          </configuration>
+
+    - name: Set SSH keys for passwordless access
+      authorized_key:
+        user: hadoop
+        state: present
+        key: "{{ lookup('file', '/home/hadoop/.ssh/id_rsa.pub') }}"
+      ignore_errors: yes

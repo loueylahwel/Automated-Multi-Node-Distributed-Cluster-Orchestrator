@@ -1,0 +1,37 @@
+---
+- name: Start Hadoop and Spark Services
+  hosts: master
+  become: yes
+  become_user: hadoop
+  tasks:
+    - name: Start HDFS
+      command: /opt/hadoop/sbin/start-dfs.sh
+      environment:
+        JAVA_HOME: /usr/lib/jvm/java-11-openjdk-amd64
+        HADOOP_HOME: /opt/hadoop
+
+    - name: Start YARN
+      command: /opt/hadoop/sbin/start-yarn.sh
+      environment:
+        JAVA_HOME: /usr/lib/jvm/java-11-openjdk-amd64
+        HADOOP_HOME: /opt/hadoop
+
+    - name: Create HDFS spark-logs directory
+      command: /opt/hadoop/bin/hdfs dfs -mkdir -p /spark-logs
+      ignore_errors: yes
+
+    - name: Start Spark History Server
+      command: /opt/spark/sbin/start-history-server.sh
+      environment:
+        JAVA_HOME: /usr/lib/jvm/java-11-openjdk-amd64
+        SPARK_HOME: /opt/spark
+        HADOOP_HOME: /opt/hadoop
+
+    - name: Verify HDFS is running
+      command: /opt/hadoop/bin/hdfs dfsadmin -report
+      register: hdfs_report
+      ignore_errors: yes
+
+    - name: Show HDFS status
+      debug:
+        msg: "{{ hdfs_report.stdout_lines[:5] }}"
