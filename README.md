@@ -351,7 +351,7 @@ docker-compose down -v
 
 
 
-- <img width="1920" height="922" alt="dashboard" src="https://github.com/user-attachments/assets/4542544f-aede-4f07-b6bf-e3a7d4ccb76d" />![Uploading create.png…]()
+- <img width="1920" height="922" alt="dashboard" src="https://github.com/user-attachments/assets/4542544f-aede-4f07-b6bf-e3a7d4ccb76d" />
  — Cluster list with status indicators
 - <img width="1920" height="914" alt="create" src="https://github.com/user-attachments/assets/95af2b9c-6d36-4994-93bd-a8c55f1974a0" />
  — Cluster creation form with live summary
