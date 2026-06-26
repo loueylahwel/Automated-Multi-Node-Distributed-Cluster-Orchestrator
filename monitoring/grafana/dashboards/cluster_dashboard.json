@@ -1,19 +1,23 @@
-{
+{  
   "title": "Cluster Orchestrator",
   "uid": "cluster-orchestrator",
   "timezone": "browser",
   "schemaVersion": 38,
   "version": 1,
   "refresh": "10s",
+  "__inputs": [],
+  "__requires": [],
   "panels": [
     {
       "id": 1,
       "title": "API Request Rate",
       "type": "stat",
+      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
       "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
       "targets": [
         {
-          "expr": "rate(http_requests_total[5m])",
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "sum(rate(http_request_duration_seconds_count[5m]))",
           "legendFormat": "req/s"
         }
       ],
@@ -27,10 +31,12 @@
       "id": 2,
       "title": "Active Celery Tasks",
       "type": "stat",
+      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
       "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
       "targets": [
         {
-          "expr": "flower_task_active",
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "sum(flower_worker_number_of_currently_executing_tasks)",
           "legendFormat": "active"
         }
       ]
@@ -39,9 +45,11 @@
       "id": 3,
       "title": "Redis Memory Usage",
       "type": "gauge",
+      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
       "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
       "targets": [
         {
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
           "expr": "redis_memory_used_bytes",
           "legendFormat": "used bytes"
         }
@@ -51,10 +59,12 @@
       "id": 4,
       "title": "PostgreSQL Connections",
       "type": "stat",
+      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
       "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
       "targets": [
         {
-          "expr": "pg_stat_activity_count",
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "sum(pg_stat_activity_count)",
           "legendFormat": "connections"
         }
       ]
@@ -63,11 +73,13 @@
       "id": 5,
       "title": "API Request Rate Over Time",
       "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
       "targets": [
         {
-          "expr": "rate(http_requests_total[1m])",
-          "legendFormat": "{{method}} {{path}}"
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "sum by(handler) (rate(http_request_duration_seconds_count[1m]))",
+          "legendFormat": "{{handler}}"
         }
       ]
     },
@@ -75,15 +87,46 @@
       "id": 6,
       "title": "Celery Task Throughput",
       "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
       "targets": [
         {
-          "expr": "rate(flower_task_succeeded_total[5m])",
-          "legendFormat": "succeeded/s"
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "sum(flower_worker_number_of_currently_executing_tasks)",
+          "legendFormat": "executing"
         },
         {
-          "expr": "rate(flower_task_failed_total[5m])",
-          "legendFormat": "failed/s"
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "sum(flower_worker_prefetched_tasks)",
+          "legendFormat": "prefetched"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "CPU Usage",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "100 - (avg by(instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[2m])) * 100)",
+          "legendFormat": "CPU %"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Memory Usage",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "expr": "(1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100",
+          "legendFormat": "Memory %"
         }
       ]
     }

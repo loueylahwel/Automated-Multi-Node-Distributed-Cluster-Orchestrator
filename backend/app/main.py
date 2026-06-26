@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from prometheus_fastapi_instrumentator import Instrumentator
 from app.api import clusters, auth
 from app.core.database import engine, Base
 
@@ -18,6 +19,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+Instrumentator().instrument(app).expose(app, endpoint="/metrics")
 
 app.include_router(auth.router, prefix="/api/auth", tags=["auth"])
 app.include_router(clusters.router, prefix="/api/clusters", tags=["clusters"])

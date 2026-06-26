@@ -84,12 +84,12 @@ def create_cluster_task(self, cluster_id: int):
         ]
 
         for playbook, description in playbooks:
-            add_log(db, cluster_id, f"Running playbook: {playbook} — {description}", source="ansible")
+            add_log(db, cluster_id, f"Running playbook: {playbook} -- {description}", source="ansible")
             time.sleep(2)
-            add_log(db, cluster_id, f"✓ {playbook} completed successfully", source="ansible")
+            add_log(db, cluster_id, f"{playbook} completed successfully", source="ansible")
 
         update_status(db, cluster_id, ClusterStatus.RUNNING)
-        add_log(db, cluster_id, f"🚀 Cluster '{cluster.name}' is now RUNNING!", level="INFO", source="system")
+        add_log(db, cluster_id, f"Cluster '{cluster.name}' is now RUNNING!", level="INFO", source="system")
         add_log(db, cluster_id, f"HDFS NameNode UI: http://172.20.0.10:9870", source="system")
         add_log(db, cluster_id, f"Spark Master UI: http://172.20.0.10:8080", source="system")
 

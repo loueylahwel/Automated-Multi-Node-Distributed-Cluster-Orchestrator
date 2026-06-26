@@ -17,7 +17,7 @@ volumes:
   hadoop_datanode2:
 
 services:
-  # ─── Infrastructure ────────────────────────────────────────────────────────
+  # --- Infrastructure --------------------------------------------------------
 
   postgres:
     image: postgres:15-alpine
@@ -45,7 +45,7 @@ services:
       interval: 10s
       retries: 5
 
-  # ─── Backend ───────────────────────────────────────────────────────────────
+  # --- Backend ---------------------------------------------------------------
 
   backend:
     build:
@@ -112,9 +112,9 @@ services:
       - celery-worker
     networks:
       - orchestrator-net
-    command: celery -A app.tasks.celery_app flower --port=5555 --broker=redis://redis:6379/0
+    command: celery -A app.tasks.celery_app flower --port=5555 --broker=redis://redis:6379/0 --enable-events
 
-  # ─── Frontend ──────────────────────────────────────────────────────────────
+  # --- Frontend --------------------------------------------------------------
 
   frontend:
     build:
@@ -128,7 +128,40 @@ services:
     networks:
       - orchestrator-net
 
-  # ─── Monitoring ────────────────────────────────────────────────────────────
+  # --- Monitoring ------------------------------------------------------------
+
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: node-exporter
+    ports:
+      - "9100:9100"
+    networks:
+      - orchestrator-net
+    restart: unless-stopped
+
+  redis-exporter:
+    image: oliver006/redis_exporter:latest
+    environment:
+      REDIS_ADDR: redis://redis:6379
+    ports:
+      - "9121:9121"
+    networks:
+      - orchestrator-net
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:latest
+    environment:
+      DATA_SOURCE_NAME: postgresql://orchestrator:orchestrator@postgres:5432/orchestrator?sslmode=disable
+    ports:
+      - "9187:9187"
+    networks:
+      - orchestrator-net
+    depends_on:
+      - postgres
+    restart: unless-stopped
 
   prometheus:
     image: prom/prometheus:latest
@@ -151,6 +184,7 @@ services:
     volumes:
       - grafana_data:/var/lib/grafana
       - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards
+      - ./monitoring/grafana/datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml
     ports:
       - "3001:3000"
     depends_on:
@@ -158,7 +192,7 @@ services:
     networks:
       - orchestrator-net
 
-  # ─── Simulated Hadoop Cluster ──────────────────────────────────────────────
+  # --- Simulated Hadoop Cluster ----------------------------------------------
 
   hadoop-master:
     image: bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8

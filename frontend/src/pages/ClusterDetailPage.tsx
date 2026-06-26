@@ -200,12 +200,12 @@ export default function ClusterDetailPage() {
             <Database size={12} style={{ display: 'inline', marginRight: '6px' }} />SOFTWARE STACK
           </div>
           {[
-            { label: 'Hadoop Version', value: cluster.hadoop_version, icon: '🐘' },
-            { label: 'Spark Version', value: cluster.spark_version, icon: '⚡' },
-            { label: 'Task ID', value: cluster.celery_task_id?.slice(0, 16) + '...' || 'N/A', icon: '🔧' },
+            { label: 'Hadoop Version', value: cluster.hadoop_version, icon: '' },
+            { label: 'Spark Version', value: cluster.spark_version, icon: '' },
+            { label: 'Task ID', value: cluster.celery_task_id?.slice(0, 16) + '...' || 'N/A', icon: '' },
           ].map(({ label, value, icon }) => (
             <div key={label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: '1px solid var(--border-muted)' }}>
-              <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{icon} {label}</span>
+              <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{label}</span>
               <span style={{ fontSize: '12px', color: 'var(--text-primary)', fontWeight: 500 }}>{value}</span>
             </div>
           ))}
