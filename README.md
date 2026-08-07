@@ -1,5 +1,7 @@
 # Automated Multi-Node Distributed Cluster Orchestrator
 
+![demo](docs/demo.gif)
+
 > A self-service platform that provisions, configures, monitors, and destroys Apache Hadoop + Apache Spark clusters using a fully automated, end-to-end infrastructure pipeline.
 
 ---
